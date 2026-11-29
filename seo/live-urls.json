@@ -199,6 +199,13 @@
       "to": "/blog/"
     },
     {
+      "path": "/home/",
+      "type": "page",
+      "status": "redirect",
+      "note": "Search Console lists /home as a 404 (2026-11-29). The home page is /.",
+      "to": "/"
+    },
+    {
       "path": "/blog/planning-a-passenger-van-conversion-for-travel-group-transport-or-business-use/",
       "type": "post",
       "status": "done",
