@@ -22,6 +22,8 @@ const nextConfig: NextConfig = {
    * Google has indexed. Non-negotiable for this migration.
    */
   trailingSlash: true,
+  // Do not announce the stack in every response header (SEO audit 2026-11-29).
+  poweredByHeader: false,
 
   /*
    * The stylesheet arrives inside the HTML instead of as a separate request
@@ -75,6 +77,24 @@ const nextConfig: NextConfig = {
    */
   async headers() {
     return [
+      /*
+       * Standard security headers (SEO audit 2026-11-29). Deliberately no
+       * script or connect Content-Security-Policy: HubSpot forms and chat,
+       * Google Tag Manager and the Meta pixel load from many hosts, and a
+       * wrong CSP silently drops leads. frame-ancestors only stops other
+       * sites from framing ours; the admin's preview is same-origin.
+       */
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), browsing-topics=()" },
+        ],
+      },
       {
         source: "/:path*",
         missing: [

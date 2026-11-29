@@ -356,7 +356,7 @@ function Narrow({ s, data }: { s: Section; data: PageData }) {
               const hl = resolve(c.highlight, data.site);
               return (
                 <article className={c.wide ? "card is-wide" : "card"} key={c.id}>
-                  {media(c.logo)?.url && <img className="card-logo" src={media(c.logo)!.url!} alt={media(c.logo)!.alt ?? ""} loading="lazy" />}
+                  {media(c.logo)?.url && <img className="card-logo" src={media(c.logo)!.url!} width={media(c.logo)!.width ?? undefined} height={media(c.logo)!.height ?? undefined} alt={media(c.logo)!.alt ?? ""} loading="lazy" />}
                   <h2>{c.title}</h2>
                   <p>{c.text}</p>
                   {hl && (
@@ -680,7 +680,7 @@ function Wide({ s, data }: { s: Section; data: PageData }) {
               return (
                 <li key={m.id}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={m.url!} alt={m.alt ?? ""} style={{ "--h": `${Math.round(Math.min(64, 64 * a ** -0.4))}px` } as React.CSSProperties} loading="lazy" decoding="async" />
+                  <img src={m.url!} width={m.width ?? undefined} height={m.height ?? undefined} alt={m.alt ?? ""} style={{ "--h": `${Math.round(Math.min(64, 64 * a ** -0.4))}px` } as React.CSSProperties} loading="lazy" decoding="async" />
                 </li>
               );
             })}

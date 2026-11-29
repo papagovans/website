@@ -17,7 +17,19 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const b = await getBuild((await params).slug);
   if (!b) return {};
   const hero = (b.photos ?? []).find((m): m is Media => typeof m === "object" && m !== null);
-  return seo(`/projects/${b.slug}/`, `${b.title} | Papago Vans`, b.summary, hero);
+  return seo(`/projects/${b.slug}/`, `${b.title} | Papago Vans`, buildDescription(b.title, b.summary), hero);
+}
+
+/* Some imported builds carry only their name or tier ("Olympus Build Tier")
+   as a summary, which made 36 thin, duplicate descriptions. Those get one
+   sentence built from the name instead; real write-ups are used as they are. */
+function buildDescription(title: string, summary?: string | null) {
+  const s = summary?.trim() ?? "";
+  if (s.length >= 70) return s;
+  const tier = s.match(/^(.+?) Build Tier$/i)?.[1];
+  return tier
+    ? `${title} is a custom ${tier} build tier camper van, built by hand by Papago Vans in Mesa, Arizona. See the photos and the full build.`
+    : `${title} is a custom camper van conversion built by hand by Papago Vans in Mesa, Arizona. See the photos and the full build.`;
 }
 
 export default async function BuildPage({ params }: { params: Promise<{ slug: string }> }) {

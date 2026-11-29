@@ -394,7 +394,7 @@ html[data-loaded] .kit-inner { background-image: image-set(url("/home/CTA.avif")
 	position: relative; color: #fff; padding: 26vw 0 36px; margin-top: calc(-1 * clamp(120px, 15vw, 230px)); overflow: hidden;
 	background: linear-gradient(to bottom, transparent 24vw, var(--footer) 24vw);
 }
-.footer-art { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 100%; min-width: 1280px; pointer-events: none; }
+.footer-art { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 100%; height: auto; min-width: 1280px; pointer-events: none; }
 .footer-inner { position: relative; }
 .footer-cols { display: grid; grid-template-columns: repeat(5, 1fr); gap: 30px; }
 .footer-contact li { line-height: 1.5; }

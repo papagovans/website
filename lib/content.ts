@@ -66,16 +66,29 @@ export async function getCmsPage(slug: string) {
   return docs[0] ?? null;
 }
 
-/* For the sitemap: published pages minus any ticked "Hide from Google". */
-export async function listSearchablePageSlugs(): Promise<string[]> {
+/* For the sitemap: published pages minus any ticked "Hide from Google", with
+   when each last changed. */
+export async function listSearchablePages(): Promise<{ slug: string; updatedAt: string }[]> {
   const { docs } = await (await cms()).find({
     collection: "pages",
     where: { _status: { equals: "published" }, hideFromSearch: { not_equals: true } },
     pagination: false,
     depth: 0,
-    select: { slug: true },
+    select: { slug: true, updatedAt: true },
   });
-  return docs.map((d) => d.slug).filter((s): s is string => Boolean(s));
+  return docs.flatMap((d) => (d.slug ? [{ slug: d.slug, updatedAt: d.updatedAt }] : []));
+}
+
+/* The same for builds. */
+export async function listSearchableBuilds(): Promise<{ slug: string; updatedAt: string }[]> {
+  const { docs } = await (await cms()).find({
+    collection: "builds",
+    where: { _status: { equals: "published" } },
+    pagination: false,
+    depth: 0,
+    select: { slug: true, updatedAt: true },
+  });
+  return docs.flatMap((d) => (d.slug ? [{ slug: d.slug, updatedAt: d.updatedAt }] : []));
 }
 
 export async function listCmsPageSlugs(): Promise<string[]> {

@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { RichText } from "@/components/RichText";
 import { getPost, listPosts } from "@/lib/content";
 import type { Media } from "@/payload-types";
-import { seo } from "@/lib/seo";
+import { clampDescription, seo } from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
 
 export async function generateStaticParams() {
   return (await listPosts()).map((p) => ({ slug: p.slug }));
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   /* Imported posts keep Yoast's title verbatim, because that is the string
    * already earning the click in the results page. */
   const hero = typeof p.featuredImage === "object" ? (p.featuredImage as Media | null) : null;
-  return seo(`/blog/${p.slug}/`, p.seoTitle || `${p.title} | Papago Vans`, p.summary, hero);
+  return seo(`/blog/${p.slug}/`, p.seoTitle || `${p.title} | Papago Vans`, p.summary, hero, { published: p.publishedDate, modified: p.updatedAt });
 }
 
 export default async function BlogPost({ params }: { params: Promise<{ slug: string }> }) {
@@ -33,6 +34,24 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
           <a href={`/api/preview/?exit=1&path=/blog/${post.slug}/`}>Exit preview</a>
         </p>
       )}
+      {/* Tells Google this is an article: headline, dates, publisher. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BlogPosting",
+            headline: post.title,
+            description: clampDescription(post.summary),
+            datePublished: post.publishedDate,
+            dateModified: post.updatedAt,
+            mainEntityOfPage: `${SITE_URL}/blog/${post.slug}/`,
+            ...(hero?.url ? { image: hero.sizes?.large?.url ?? hero.url } : {}),
+            author: { "@type": "Organization", name: "Papago Vans", url: SITE_URL },
+            publisher: { "@type": "Organization", name: "Papago Vans", logo: { "@type": "ImageObject", url: `${SITE_URL}/apple-touch-icon.png` } },
+          }),
+        }}
+      />
       <p className="article-eyebrow">Guides</p>
       <h1>{post.title}</h1>
       <p className="article-meta">
