@@ -8,13 +8,10 @@ import { GtmBody, GtmHead, Tracking } from "@/components/Tracking";
 import { MobileMenu } from "@/components/MobileMenu";
 import { MainNav } from "@/components/MainNav";
 import { HeaderSocial } from "@/components/HeaderSocial";
-import { cachedTierLinks } from "@/lib/content";
+import { cachedSiteChrome, cachedTierLinks } from "@/lib/content";
 import type { Media } from "@/payload-types";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, seo } from "@/lib/seo";
-import {
-  SALES_PHONE, EMAIL, ADDRESS_LINE1, ADDRESS_LINE2,
-  MAP_URL, CONTACT_FORM_URL, BUILD_LINK, SOCIALS, SITE_URL, tel,
-} from "@/lib/site";
+import { CONTACT_FORM_URL, BUILD_LINK, SITE_URL, SOCIAL_MARKS, tel } from "@/lib/site";
 
 /*
  * Shared shell, ported from the Astro mockup at go.papagovans.com/home.
@@ -34,51 +31,11 @@ import {
 /* The header phone is the sales line, the same number the live site has
    published for years. It and the booking link both come from lib/site. */
 
-/* Every link here used to be href="#", which put twenty dead links on every
-   page of the site. They point at real pages now; anything still without one
-   is not listed rather than listed and broken. */
-const footerCols = [
-  {
-    h: "Campers",
-    links: [
-      ["El Capitan", "/el-capitan-luxury-van-build/"],
-      ["Zion", "/zion/"],
-      ["Olympus", "/olympus/"],
-      ["McKinley", "/mckinley/"],
-    ],
-  },
-  {
-    h: "Explore",
-    links: [
-      [BUILD_LINK.text, BUILD_LINK.href],
-      ["Build Gallery", "/van-life-build-gallery/"],
-      ["Our Process", "/our-process/"],
-      ["Bespoke Builds", "/bespoke/"],
-      ["Blog", "/blog/"],
-    ],
-  },
-  {
-    h: "Company",
-    links: [
-      ["About Us", "/about-us/"],
-      ["Service Department", "/service-department/"],
-      // Straight to the help center, so it opens in a new tab like the other off-site links; /support/ still redirects for calls.
-      ["Owner Support", "https://help.papagovans.com/help"],
-      ["Financing", "/financing/"],
-      ["FAQ", "/faq/"],
-      ["Careers", "/work-at-papago-vans/"],
-      ["Contact Us", "/contact-us/"],
-    ],
-  },
-  {
-    h: "Vans We Convert",
-    links: [
-      ["Mercedes Sprinter", "/mercedes-sprinter/"],
-      ["Ram ProMaster", "/ram-promaster/"],
-      ["Ford Transit", "/ford-transit/"],
-    ],
-  },
-];
+/* Footer columns, the header and phone menus, and the contact details all
+   come from /admin > Settings (lib/content.ts cachedSiteChrome). The Build
+   link is not stored there: it follows BUILDER_LIVE in lib/site.ts, so it is
+   added here, first in each menu and first in the footer's Explore column. */
+const buildLink = { label: BUILD_LINK.text, url: BUILD_LINK.href };
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -92,6 +49,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   /* For the Build Tiers menu panel: every tier with its photo and price.
      The header ships on every page, so each photo carries only the two small
      cuts the panel shows, not the whole Media record. */
+  const { site, menus } = await cachedSiteChrome();
+  const footerCols = menus.footer.map((c) => ({
+    h: c.heading,
+    links: /^explore$/i.test(c.heading) ? [buildLink, ...c.links] : c.links,
+  }));
   const tiers = (await cachedTierLinks()).map((t) => {
     const p = t.photo;
     const cut = (k: "thumb" | "card" | "thumbAvif" | "cardAvif") => p?.sizes?.[k] && { url: p.sizes[k].url, width: p.sizes[k].width };
@@ -123,12 +85,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               description: "Custom camper van conversions on the Mercedes-Benz Sprinter, Ford Transit and Ram ProMaster, built by hand in our own shop in Mesa, Arizona. RVIA certified, veteran owned.",
               priceRange: "$144,295 to $350,000, van included",
               areaServed: ["Arizona", "United States"],
-              sameAs: SOCIALS.map(([, , href]) => href),
-              telephone: `+1${SALES_PHONE.replace(/\D/g, "")}`,
-              email: EMAIL,
+              sameAs: site.socials.map((x) => x.url),
+              telephone: `+1${site.salesPhone.replace(/\D/g, "")}`,
+              email: site.email,
               address: {
                 "@type": "PostalAddress",
-                streetAddress: ADDRESS_LINE1,
+                streetAddress: site.address1,
                 addressLocality: "Mesa",
                 addressRegion: "AZ",
                 postalCode: "85201",
@@ -142,34 +104,25 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <a href="/" className="logo" aria-label="Papago Vans home">
               <img src="/home/Group-278.svg" alt="Papago Vans" width="174" height="27" />
             </a>
-            <MainNav tiers={tiers} />
+            <MainNav tiers={tiers} items={menus.main} />
             <div className="header-actions">
-              <HeaderSocial />
+              <HeaderSocial socials={site.socials} />
               <a
                 href={CONTACT_FORM_URL}
                 className="btn btn-expert btn-sm"
               >
                 Talk To An Expert <span className="arw">&#8853;</span>
               </a>
-              <a href={tel(SALES_PHONE)} className="btn btn-outline btn-sm hide-sm">
-                {SALES_PHONE}
+              <a href={tel(site.salesPhone)} className="btn btn-outline btn-sm hide-sm">
+                {site.salesPhone}
               </a>
               <MobileMenu
                 links={[
                   { label: BUILD_LINK.text, href: BUILD_LINK.href, external: BUILD_LINK.external },
-                  { label: "Recent Builds", href: "/van-life-build-gallery/" },
-                  { label: "Our Process", href: "/our-process/" },
-                  { label: "Bespoke Builds", href: "/bespoke/" },
-                  { label: "Service Department", href: "/service-department/" },
-                  { label: "Financing", href: "/financing/" },
-                  { label: "FAQ", href: "/faq/" },
-                  { label: "Guides", href: "/blog/" },
-                  { label: "About", href: "/about-us/" },
-                  { label: "Our Team", href: "/about-us/#our-team" },
-                  { label: "Contact", href: "/contact-us/" },
+                  ...menus.mobile.map((l) => ({ label: l.label, href: l.url, external: /^https?:/.test(l.url) })),
                 ]}
                 phones={[
-                  { label: "Sales & Service", number: SALES_PHONE, href: tel(SALES_PHONE) },
+                  { label: "Sales & Service", number: site.salesPhone, href: tel(site.salesPhone) },
                 ]}
                 cta={{ label: "Talk To An Expert", href: CONTACT_FORM_URL, external: false }}
               />
@@ -196,8 +149,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <div className="footer-col" key={c.h}>
                   <h2>{c.h}</h2>
                   <ul>
-                    {c.links.map(([label, href]) => (
-                      <li key={label}>
+                    {c.links.map(({ label, url: href }) => (
+                      <li key={label + href}>
                         <a
                           href={href}
                           target={href.startsWith("http") ? "_blank" : undefined}
@@ -213,9 +166,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <div className="footer-col footer-contact">
                 <h2>Papago Vans</h2>
                 <ul>
-                  <li><a href={MAP_URL} target="_blank" rel="noopener">{ADDRESS_LINE1}<br />{ADDRESS_LINE2}</a></li>
-                  <li><a href={tel(SALES_PHONE)}>Sales &amp; Service {SALES_PHONE}</a></li>
-                  <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
+                  <li><a href={site.mapUrl} target="_blank" rel="noopener">{site.address1}<br />{site.address2}</a></li>
+                  <li><a href={tel(site.salesPhone)}>Sales &amp; Service {site.salesPhone}</a></li>
+                  <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
                 </ul>
                 <ul className="footer-policies">
                   <li><a href="/terms-conditions/">Terms &amp; Conditions</a></li>
@@ -228,9 +181,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <img src="/home/Group-21-1.svg" alt="Papago Vans" width="120" height="72" loading="lazy" decoding="async" />
               <p className="copyright">&copy; 2026 Papago Vans. All rights reserved</p>
               <div className="social">
-                {SOCIALS.map(([name, mark, href]) => (
-                  <a href={href} target="_blank" rel="noopener" aria-label={name} key={name}>
-                    <span aria-hidden="true">{mark}</span>
+                {site.socials.map(({ name, url }) => (
+                  <a href={url} target="_blank" rel="noopener" aria-label={name} key={name + url}>
+                    <span aria-hidden="true">{SOCIAL_MARKS[name] ?? name[0].toLowerCase()}</span>
                   </a>
                 ))}
               </div>

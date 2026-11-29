@@ -5,23 +5,17 @@
    pages. */
 import { Photo } from "@/components/Photo";
 import type { Media } from "@/payload-types";
-import { BUILD_LINK, QUIZ_PATH } from "@/lib/site";
+import { BUILD_LINK, QUIZ_PATH, type MenuItem } from "@/lib/site";
 
 export type NavTier = { path: string; name: string; tagline: string; total: number; photo: Media | null };
-
-const ABOUT: [string, string, string][] = [
-  ["About Us", "/about-us/", "Veteran owned, one shop in Mesa"],
-  ["Our Process", "/our-process/", "Ten steps from first call to keys"],
-  ["Our Team", "/about-us/#our-team", "The people who build your van"],
-  ["Service Department", "/service-department/", "Repairs and upgrades on any van"],
-  ["FAQ", "/faq/", "Cost, power, bathrooms, timelines"],
-  ["Guides", "/blog/", "Van life and build advice"],
-];
 
 const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 const ext = BUILD_LINK.external ? { target: "_blank", rel: "noopener" } : {};
 
-export function MainNav({ tiers }: { tiers: NavTier[] }) {
+/* Off-site links open in a new tab. */
+const out = (url: string) => (/^https?:/.test(url) ? { target: "_blank", rel: "noopener" } : {});
+
+export function MainNav({ tiers, items }: { tiers: NavTier[]; items: MenuItem[] }) {
   const caret = <span className="nav-caret" aria-hidden="true">&#9662;</span>;
 
   return (
@@ -58,21 +52,26 @@ export function MainNav({ tiers }: { tiers: NavTier[] }) {
       ) : (
         <a href={BUILD_LINK.href} {...ext}>{BUILD_LINK.text}</a>
       )}
-      <a href="/van-life-build-gallery/">Recent Builds</a>
-      <div className="nav-drop is-mega">
-        <a href="/about-us/" aria-haspopup="true">About {caret}</a>
-        <div className="mega">
-          <div className="mega-card mega-about">
-            {ABOUT.map(([label, href, line]) => (
-              <a key={href} href={href} className="mega-link">
-                <span className="mega-link-name">{label}</span>
-                <span className="mega-link-line">{line}</span>
-              </a>
-            ))}
+      {/* The rest comes from /admin > Settings > Menus. */}
+      {items.map((item) =>
+        item.dropdown?.length ? (
+          <div className="nav-drop is-mega" key={item.label}>
+            <a href={item.url} aria-haspopup="true" {...out(item.url)}>{item.label} {caret}</a>
+            <div className="mega">
+              <div className="mega-card mega-about">
+                {item.dropdown.map((l) => (
+                  <a key={l.label + l.url} href={l.url} className="mega-link" {...out(l.url)}>
+                    <span className="mega-link-name">{l.label}</span>
+                    {l.line && <span className="mega-link-line">{l.line}</span>}
+                  </a>
+                ))}
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
-      <a href="/contact-us/">Contact</a>
+        ) : (
+          <a key={item.label} href={item.url} {...out(item.url)}>{item.label}</a>
+        ),
+      )}
     </nav>
   );
 }

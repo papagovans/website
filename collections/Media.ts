@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 
-import { signedIn } from "./access";
+import { canEdit } from "./access";
 import { rebuildAll } from "./revalidate";
 
 export const Media: CollectionConfig = {
@@ -13,7 +13,7 @@ export const Media: CollectionConfig = {
     defaultColumns: ["filename", "alt", "updatedAt"],
   },
   // A browser loads these files directly, so reads are public. Changes need a login.
-  access: { read: () => true, create: signedIn, update: signedIn, delete: signedIn },
+  access: { read: () => true, create: canEdit, update: canEdit, delete: canEdit },
   // Deleting moves an image to Trash, where it can be restored.
   trash: true,
   // Replacing a photo's file or fixing its description changes no page, so

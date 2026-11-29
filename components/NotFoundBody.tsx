@@ -1,8 +1,10 @@
 /* What a visitor sees on a page that does not exist: say so plainly, then
    give them the four places most people were trying to reach. */
-import { BUILD_LINK, SALES_PHONE, tel } from "@/lib/site";
+import { BUILD_LINK, tel } from "@/lib/site";
+import { cachedSiteChrome } from "@/lib/content";
 
-export function NotFoundBody() {
+export async function NotFoundBody() {
+  const { salesPhone } = (await cachedSiteChrome()).site;
   return (
     <section className="page-head not-found">
       <div className="wrap">
@@ -18,7 +20,7 @@ export function NotFoundBody() {
           <a href="/" className="btn btn-outline">Home <span className="arw">&#8853;</span></a>
         </div>
         <p className="page-cta-alt">
-          Or call <a href={tel(SALES_PHONE)}>{SALES_PHONE}</a> and ask for what you were looking for.
+          Or call <a href={tel(salesPhone)}>{salesPhone}</a> and ask for what you were looking for.
         </p>
       </div>
     </section>

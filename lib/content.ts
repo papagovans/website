@@ -10,6 +10,7 @@ import { draftMode } from "next/headers";
 import { getPayload } from "payload";
 import config from "@payload-config";
 import type { Build, Media, Post, Team } from "@/payload-types";
+import { MENU_DEFAULTS, SITE_DEFAULTS, type Menus, type SiteInfo } from "@/lib/site";
 
 export type { Build };
 
@@ -172,3 +173,38 @@ export const TIER_LINKS_TAG = "tier-links";
 const tierLinksCache = unstable_cache(listTierLinks, [TIER_LINKS_TAG], { tags: [TIER_LINKS_TAG] });
 let tierLinksRead: Promise<TierLink[]> | null = null;
 export const cachedTierLinks = () => (tierLinksRead ??= tierLinksCache().finally(() => (tierLinksRead = null)));
+
+/* Contact details and menus for the header and footer, from Settings in the
+   admin. Cached and shared like the tier links above, for the same reason;
+   saving either one clears the tag (rebuildAll in collections/revalidate.ts).
+   If the database cannot be read, the hand-coded defaults stand in, so the
+   header and footer never go missing. */
+export type SiteChrome = { site: SiteInfo; menus: Menus };
+async function readSiteChrome(): Promise<SiteChrome> {
+  try {
+    const payload = await cms();
+    const [s, m] = await Promise.all([
+      payload.findGlobal({ slug: "site-settings", depth: 0 }),
+      payload.findGlobal({ slug: "menus", depth: 0 }),
+    ]);
+    const or = <T,>(v: T | null | undefined, d: T) => (v == null || (Array.isArray(v) && !v.length) || v === "" ? d : v);
+    return {
+      site: {
+        salesPhone: or(s.salesPhone, SITE_DEFAULTS.salesPhone),
+        servicePhone: or(s.servicePhone, SITE_DEFAULTS.servicePhone),
+        email: or(s.email, SITE_DEFAULTS.email),
+        address1: or(s.address1, SITE_DEFAULTS.address1),
+        address2: or(s.address2, SITE_DEFAULTS.address2),
+        mapUrl: or(s.mapUrl, SITE_DEFAULTS.mapUrl),
+        socials: or(s.socials, SITE_DEFAULTS.socials),
+      },
+      menus: { main: or(m.main, MENU_DEFAULTS.main), mobile: or(m.mobile, MENU_DEFAULTS.mobile), footer: or(m.footer, MENU_DEFAULTS.footer) as Menus["footer"] },
+    };
+  } catch {
+    return { site: SITE_DEFAULTS, menus: MENU_DEFAULTS };
+  }
+}
+export const SITE_CHROME_TAG = "site-chrome";
+const siteChromeCache = unstable_cache(readSiteChrome, [SITE_CHROME_TAG], { tags: [SITE_CHROME_TAG] });
+let siteChromeRead: Promise<SiteChrome> | null = null;
+export const cachedSiteChrome = () => (siteChromeRead ??= siteChromeCache().finally(() => (siteChromeRead = null)));

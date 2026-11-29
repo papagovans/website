@@ -95,8 +95,14 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'site-settings': SiteSetting;
+    menus: Menu;
+  };
+  globalsSelect: {
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    menus: MenusSelect<false> | MenusSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -1132,7 +1138,7 @@ export interface Team {
 export interface User {
   id: number;
   name: string;
-  role: 'editor' | 'admin';
+  role: 'editor' | 'admin' | 'viewer';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -1866,6 +1872,181 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * Contact details shown in the header, the footer, Google's business listing and every phone or email button on the site.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  /**
+   * Written the way it should show, e.g. "(480) 761-7175".
+   */
+  salesPhone: string;
+  /**
+   * The same as sales today. Change it here if service gets its own line.
+   */
+  servicePhone: string;
+  email: string;
+  address1: string;
+  address2: string;
+  /**
+   * Where the address goes when someone taps it. A Google Maps link.
+   */
+  mapUrl: string;
+  /**
+   * Shown in the footer. Facebook, Instagram and TikTok also show in the header.
+   */
+  socials?:
+    | {
+        name: 'Facebook' | 'Instagram' | 'TikTok' | 'YouTube';
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Every menu on the site. Drag rows to reorder. The Build Tiers menu fills itself from the tier pages, so it is not here; it is always first in the header, first on the phone menu and first in the footer's Explore column.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "menus".
+ */
+export interface Menu {
+  id: number;
+  /**
+   * The links across the top on a computer, after Build Tiers.
+   */
+  main?:
+    | {
+        label: string;
+        /**
+         * A page on this site, like "/faq/", or a full address starting with https:// (opens in a new tab).
+         */
+        url: string;
+        /**
+         * Optional. Add links here and this item opens a panel on hover, like About.
+         */
+        dropdown?:
+          | {
+              label: string;
+              /**
+               * A page on this site, like "/faq/", or a full address starting with https:// (opens in a new tab).
+               */
+              url: string;
+              /**
+               * Optional. Shown in the dropdown panel.
+               */
+              line?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The full-screen menu on phones and small tablets.
+   */
+  mobile?:
+    | {
+        label: string;
+        /**
+         * A page on this site, like "/faq/", or a full address starting with https:// (opens in a new tab).
+         */
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The link columns at the bottom of every page. Contact details come from Site Settings.
+   */
+  footer?:
+    | {
+        heading: string;
+        links?:
+          | {
+              label: string;
+              /**
+               * A page on this site, like "/faq/", or a full address starting with https:// (opens in a new tab).
+               */
+              url: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  salesPhone?: T;
+  servicePhone?: T;
+  email?: T;
+  address1?: T;
+  address2?: T;
+  mapUrl?: T;
+  socials?:
+    | T
+    | {
+        name?: T;
+        url?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "menus_select".
+ */
+export interface MenusSelect<T extends boolean = true> {
+  main?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        dropdown?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+              line?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  mobile?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
+  footer?:
+    | T
+    | {
+        heading?: T;
+        links?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
