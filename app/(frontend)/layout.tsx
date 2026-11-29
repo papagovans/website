@@ -57,7 +57,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const tiers = (await cachedTierLinks()).map((t) => {
     const p = t.photo;
     const cut = (k: "thumb" | "card" | "thumbAvif" | "cardAvif") => p?.sizes?.[k] && { url: p.sizes[k].url, width: p.sizes[k].width };
-    return { ...t, photo: p && ({ url: p.url, width: p.width, alt: p.alt, sizes: { thumb: cut("thumb"), card: cut("card"), thumbAvif: cut("thumbAvif"), cardAvif: cut("cardAvif") } } as unknown as Media) };
+    return { ...t, photo: p && ({ url: p.url, width: p.width, height: p.height, alt: p.alt, sizes: { thumb: cut("thumb"), card: cut("card"), thumbAvif: cut("thumbAvif"), cardAvif: cut("cardAvif") } } as unknown as Media) };
   });
   return (
     <html lang="en" className={`${inter.variable} ${prompt.variable}`}>
@@ -142,7 +142,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </section>
 
         <footer className="site-footer">
-          <img className="footer-art" src="/home/Frame-66.svg" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+          <img className="footer-art" src="/home/Frame-66.svg" width="1919" height="931" alt="" aria-hidden="true" loading="lazy" decoding="async" />
           <div className="wrap footer-inner">
             <div className="footer-cols">
               {footerCols.map((c) => (

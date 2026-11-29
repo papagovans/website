@@ -24,18 +24,39 @@ export function firstPhoto(v: unknown): Media | null {
   return null;
 }
 
-export function seo(path: string, title: string, description: string | null | undefined, photo?: Media | null): Metadata {
+/* Google shows about 155 characters of a description and cuts the rest
+   mid-word, and audit tools flag anything longer. Long summaries (build
+   write-ups, imported posts) end at the last full sentence that fits, or at
+   a word with an ellipsis. The page itself still shows the whole summary. */
+export const DESCRIPTION_MAX = 155;
+export function clampDescription(s: string | null | undefined): string | undefined {
+  const t = s?.replace(/\s+/g, " ").trim();
+  if (!t) return undefined;
+  if (t.length <= DESCRIPTION_MAX) return t;
+  const cut = t.slice(0, DESCRIPTION_MAX);
+  const sentence = cut.match(/^.*[.!?](?=\s)/)?.[0];
+  if (sentence && sentence.length >= 70) return sentence;
+  return cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,;:–-]+$/, "") + "…";
+}
+
+/* Blog posts are articles to Google and to link previews. */
+export type ArticleDates = { published: string; modified?: string | null };
+
+export function seo(path: string, title: string, desc: string | null | undefined, photo?: Media | null, article?: ArticleDates): Metadata {
+  const description = clampDescription(desc);
   const image = photo?.sizes?.large?.url ?? photo?.url ?? DEFAULT_SHARE_IMAGE;
   return {
     title,
-    description: description ?? undefined,
+    description,
     alternates: { canonical: path },
     openGraph: {
-      type: "website",
+      ...(article
+        ? { type: "article" as const, publishedTime: article.published, modifiedTime: article.modified ?? undefined, authors: ["Papago Vans"] }
+        : { type: "website" as const }),
       siteName: "Papago Vans",
       url: path,
       title,
-      description: description ?? undefined,
+      description,
       images: [{ url: image, alt: photo?.alt ?? "A Papago Vans camper van conversion" }],
     },
     twitter: { card: "summary_large_image" },
