@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 
-import { signedIn } from "./access";
+import { canEdit, signedIn } from "./access";
 import { blocks } from "./blocks";
 import { fillSlug, revalidator } from "./revalidate";
 
@@ -24,7 +24,7 @@ export const Pages: CollectionConfig = {
     preview: (doc) =>
       doc?.slug ? `/api/preview/?path=${encodeURIComponent(pagePath(String(doc.slug)))}` : null,
   },
-  access: { read: signedIn, create: signedIn, update: signedIn, delete: signedIn },
+  access: { read: signedIn, create: canEdit, update: canEdit, delete: canEdit },
   trash: true,
   versions: { drafts: { autosave: { interval: 2000 } }, maxPerDoc: 50 },
   defaultSort: "title",

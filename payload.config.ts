@@ -19,6 +19,7 @@ import sharp from "sharp";
 
 import { Builds } from "./collections/Builds";
 import { editor } from "./collections/editor";
+import { Menus, SiteSettings } from "./collections/globals";
 import { Media } from "./collections/Media";
 import { Pages } from "./collections/Pages";
 import { Posts } from "./collections/Posts";
@@ -42,6 +43,8 @@ export default buildConfig({
     // Regenerate with `npx payload generate:importmap` after changing them.
     components: {
       beforeNavLinks: ["/components/admin/PapagoLogo#NavLogo"],
+      // The WordPress-style welcome: quick actions, counts, recent edits.
+      beforeDashboard: ["/components/admin/Dashboard#Dashboard"],
       graphics: {
         Logo: "/components/admin/PapagoLogo#Logo",
         Icon: "/components/admin/PapagoLogo#Icon",
@@ -49,6 +52,7 @@ export default buildConfig({
     },
   },
   collections: [Pages, Posts, Builds, Team, Media, Users],
+  globals: [SiteSettings, Menus],
   editor,
   db: postgresAdapter({
     pool: { connectionString },

@@ -7,7 +7,8 @@ import ExploreTheVan from "@/components/ExploreTheVan";
 import { WIDE } from "@/collections/blocks";
 import { DEPARTMENTS, DEPT_LABELS } from "@/collections/Team";
 import type { ProjectCard, TierLink } from "@/lib/content";
-import { DESTINATIONS, type Destination } from "@/lib/site";
+import { DESTINATIONS, destinationsFor, type Destination, type SiteInfo } from "@/lib/site";
+import { cachedSiteChrome } from "@/lib/content";
 import type { Media, Page, Team } from "@/payload-types";
 import { HeroFileVideo, HeroVideo } from "./HeroVideo";
 import { HubSpotForm, SERVICE_FORM_ID } from "./HubSpotForm";
@@ -21,23 +22,24 @@ import { Tabs } from "./Tabs";
 
 type Section = NonNullable<Page["sections"]>[number];
 type Dest = { to?: string | null; url?: string | null; text?: string | null } | null | undefined;
-export type PageData = { projects: ProjectCard[]; team: Team[]; tiers: TierLink[]; fill: (s?: string | null) => string };
+export type PageData = { projects: ProjectCard[]; team: Team[]; tiers: TierLink[]; site: SiteInfo; fill: (s?: string | null) => string };
 
-function resolve(d: Dest) {
+/* Phone, email and map come from Site Settings in the admin. */
+function resolve(d: Dest, site: SiteInfo) {
   if (!d?.to) return null;
   if (d.to === "custom") {
     if (!d.url) return null;
     return { href: d.url, text: d.text || d.url, external: /^https?:/.test(d.url) };
   }
-  const known = DESTINATIONS[d.to as Destination];
+  const known = destinationsFor(site)[d.to as Destination];
   return known ? { href: known.href, text: d.text || known.text, external: known.external } : null;
 }
 
 const ext = (external: boolean) => (external ? { target: "_blank", rel: "noopener" } : {});
 const media = (m: unknown) => (m && typeof m === "object" ? (m as Media) : null);
 
-function Button({ d, className }: { d: Dest; className: string }) {
-  const b = resolve(d);
+async function Button({ d, className }: { d: Dest; className: string }) {
+  const b = resolve(d, (await cachedSiteChrome()).site);
   if (!b) return null;
   return (
     <a href={b.href} {...ext(b.external)} className={className}>
@@ -351,7 +353,7 @@ function Narrow({ s, data }: { s: Section; data: PageData }) {
           <Heading text={s.heading} />
           <div className="cards">
             {s.items?.map((c) => {
-              const hl = resolve(c.highlight);
+              const hl = resolve(c.highlight, data.site);
               return (
                 <article className={c.wide ? "card is-wide" : "card"} key={c.id}>
                   {media(c.logo)?.url && <img className="card-logo" src={media(c.logo)!.url!} alt={media(c.logo)!.alt ?? ""} loading="lazy" />}

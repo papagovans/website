@@ -49,6 +49,7 @@ export const rebuildAll = async () => {
   try {
     const { revalidatePath, revalidateTag } = await import("next/cache");
     revalidateTag("tier-links", { expire: 0 });
+    revalidateTag("site-chrome", { expire: 0 });
     revalidatePath("/", "layout");
   } catch {
     // Outside a Next request (an import script) there is no cache to clear.

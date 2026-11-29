@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 
-import { signedIn } from "./access";
+import { canEdit, signedIn } from "./access";
 import { rebuildAll } from "./revalidate";
 
 
@@ -28,7 +28,7 @@ export const Team: CollectionConfig = {
       "The people on the About page. Drag the handle on the left of a row to change the order within a department. Removing someone takes them off the page.",
     listSearchableFields: ["name", "role"],
   },
-  access: { read: signedIn, create: signedIn, update: signedIn, delete: signedIn },
+  access: { read: signedIn, create: canEdit, update: canEdit, delete: canEdit },
   // Drag-and-drop ordering in the list view.
   orderable: true,
   // A Team section can sit on any page, so a change rebuilds them all.

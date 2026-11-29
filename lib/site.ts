@@ -61,15 +61,105 @@ export const SOCIALS: [string, string, string][] = [
   ["YouTube", "yt", "https://www.youtube.com/@papagovans"],
 ];
 
+/* Contact details as staff edit them in /admin > Settings > Site Settings.
+   The constants above are the defaults: what the admin form starts with, and
+   what the site falls back to if the database cannot be read. */
+export type SiteInfo = {
+  salesPhone: string;
+  servicePhone: string;
+  email: string;
+  address1: string;
+  address2: string;
+  mapUrl: string;
+  socials: { name: string; url: string }[];
+};
+export const SITE_DEFAULTS: SiteInfo = {
+  salesPhone: SALES_PHONE,
+  servicePhone: SERVICE_PHONE,
+  email: EMAIL,
+  address1: ADDRESS_LINE1,
+  address2: ADDRESS_LINE2,
+  mapUrl: MAP_URL,
+  socials: SOCIALS.map(([name, , url]) => ({ name, url })),
+};
+/* The footer's short marks, by network. */
+export const SOCIAL_MARKS: Record<string, string> = Object.fromEntries(SOCIALS.map(([name, mark]) => [name, mark]));
+
 /* Where a CMS button or highlighted line can point. Staff pick one by name
-   instead of typing a phone number or calendar link, so a number that changes
-   here changes on every page at once. */
-export const DESTINATIONS = {
+   instead of typing a phone number or calendar link, so a number changed in
+   Site Settings changes on every page at once. */
+export const destinationsFor = (s: SiteInfo) => ({
   calendar: { label: "Book a call (contact form, then the Client Advisor's calendar)", href: CONTACT_FORM_URL, text: "Schedule A Call", external: false },
-  sales: { label: "Sales phone", href: tel(SALES_PHONE), text: SALES_PHONE, external: false },
-  service: { label: "Service phone", href: tel(SERVICE_PHONE), text: SERVICE_PHONE, external: false },
-  email: { label: "Email", href: `mailto:${EMAIL}`, text: EMAIL, external: false },
-  map: { label: "Shop address (map)", href: MAP_URL, text: `${ADDRESS_LINE1}, ${ADDRESS_LINE2}`, external: true },
+  sales: { label: "Sales phone", href: tel(s.salesPhone), text: s.salesPhone, external: false },
+  service: { label: "Service phone", href: tel(s.servicePhone), text: s.servicePhone, external: false },
+  email: { label: "Email", href: `mailto:${s.email}`, text: s.email, external: false },
+  map: { label: "Shop address (map)", href: s.mapUrl, text: `${s.address1}, ${s.address2}`, external: true },
   builder: { label: BUILDER_LIVE ? "Van builder" : "Van builder (paused, goes to Build Tiers)", ...BUILD_LINK },
-} as const;
+});
+export const DESTINATIONS = destinationsFor(SITE_DEFAULTS);
 export type Destination = keyof typeof DESTINATIONS;
+
+/* The menus as staff edit them in /admin > Settings > Menus. These are the
+   defaults, the menus exactly as they were hand-coded. The Build Tiers panel
+   is not in here: it lists the tier pages by itself. */
+export type MenuLink = { label: string; url: string; line?: string | null };
+export type MenuItem = { label: string; url: string; dropdown?: MenuLink[] | null };
+export type Menus = { main: MenuItem[]; mobile: MenuLink[]; footer: { heading: string; links: MenuLink[] }[] };
+export const MENU_DEFAULTS: Menus = {
+  main: [
+    { label: "Recent Builds", url: "/van-life-build-gallery/" },
+    {
+      label: "About",
+      url: "/about-us/",
+      dropdown: [
+        { label: "About Us", url: "/about-us/", line: "Veteran owned, one shop in Mesa" },
+        { label: "Our Process", url: "/our-process/", line: "Ten steps from first call to keys" },
+        { label: "Our Team", url: "/about-us/#our-team", line: "The people who build your van" },
+        { label: "Service Department", url: "/service-department/", line: "Repairs and upgrades on any van" },
+        { label: "FAQ", url: "/faq/", line: "Cost, power, bathrooms, timelines" },
+        { label: "Guides", url: "/blog/", line: "Van life and build advice" },
+      ],
+    },
+    { label: "Contact", url: "/contact-us/" },
+  ],
+  mobile: [
+    { label: "Recent Builds", url: "/van-life-build-gallery/" },
+    { label: "Our Process", url: "/our-process/" },
+    { label: "Bespoke Builds", url: "/bespoke/" },
+    { label: "Service Department", url: "/service-department/" },
+    { label: "Financing", url: "/financing/" },
+    { label: "FAQ", url: "/faq/" },
+    { label: "Guides", url: "/blog/" },
+    { label: "About", url: "/about-us/" },
+    { label: "Our Team", url: "/about-us/#our-team" },
+    { label: "Contact", url: "/contact-us/" },
+  ],
+  footer: [
+    { heading: "Campers", links: [
+      { label: "El Capitan", url: "/el-capitan-luxury-van-build/" },
+      { label: "Zion", url: "/zion/" },
+      { label: "Olympus", url: "/olympus/" },
+      { label: "McKinley", url: "/mckinley/" },
+    ] },
+    { heading: "Explore", links: [
+      { label: "Build Gallery", url: "/van-life-build-gallery/" },
+      { label: "Our Process", url: "/our-process/" },
+      { label: "Bespoke Builds", url: "/bespoke/" },
+      { label: "Blog", url: "/blog/" },
+    ] },
+    { heading: "Company", links: [
+      { label: "About Us", url: "/about-us/" },
+      { label: "Service Department", url: "/service-department/" },
+      { label: "Owner Support", url: "https://help.papagovans.com/help" },
+      { label: "Financing", url: "/financing/" },
+      { label: "FAQ", url: "/faq/" },
+      { label: "Careers", url: "/work-at-papago-vans/" },
+      { label: "Contact Us", url: "/contact-us/" },
+    ] },
+    { heading: "Vans We Convert", links: [
+      { label: "Mercedes Sprinter", url: "/mercedes-sprinter/" },
+      { label: "Ram ProMaster", url: "/ram-promaster/" },
+      { label: "Ford Transit", url: "/ford-transit/" },
+    ] },
+  ],
+};

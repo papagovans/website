@@ -30,6 +30,7 @@ export const Users: CollectionConfig = {
       options: [
         { label: "Editor: writes, edits and publishes content", value: "editor" },
         { label: "Admin: everything, including who can sign in", value: "admin" },
+        { label: "Viewer: sees everything, changes nothing", value: "viewer" },
       ],
     },
   ],

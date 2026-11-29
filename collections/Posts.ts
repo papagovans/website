@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 
-import { signedIn } from "./access";
+import { canEdit, signedIn } from "./access";
 import { fillSlug, revalidator } from "./revalidate";
 
 const postPath = (slug: string) => `/blog/${slug}/`;
@@ -18,7 +18,7 @@ export const Posts: CollectionConfig = {
     preview: (doc) =>
       doc?.slug ? `/api/preview/?path=${encodeURIComponent(postPath(String(doc.slug)))}` : null,
   },
-  access: { read: signedIn, create: signedIn, update: signedIn, delete: signedIn },
+  access: { read: signedIn, create: canEdit, update: canEdit, delete: canEdit },
   // Deleting moves a post to Trash, where it can be restored.
   trash: true,
   versions: {

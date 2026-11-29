@@ -2,7 +2,7 @@
    them. Shared by the front page and every other page. */
 import { draftMode } from "next/headers";
 import { convertLexicalToPlaintext } from "@payloadcms/richtext-lexical/plaintext";
-import { listProjectCards, listTeam, listTierLinks, type CmsPage as Page } from "@/lib/content";
+import { cachedSiteChrome, listProjectCards, listTeam, listTierLinks, type CmsPage as Page } from "@/lib/content";
 import { PageSections, type PageData } from "./PageSections";
 
 const needs = (page: Page, ...types: string[]) => (page.sections ?? []).some((s) => types.includes(s.blockType));
@@ -10,15 +10,17 @@ const needs = (page: Page, ...types: string[]) => (page.sections ?? []).some((s)
 export async function CmsPage({ page, path }: { page: Page; path: string }) {
   const preview = (await draftMode()).isEnabled;
   const text = JSON.stringify(page);
-  const [projects, team, tiers] = await Promise.all([
+  const [projects, team, tiers, { site }] = await Promise.all([
     needs(page, "photoWall", "buildGallery", "tierPage") || text.includes("{builds}") ? listProjectCards() : [],
     needs(page, "team") || text.includes("{team}") ? listTeam() : [],
     needs(page, "tierPage") || (page.sections ?? []).some((s) => s.blockType === "hero" && s.formId) ? listTierLinks() : [],
+    cachedSiteChrome(),
   ]);
   const data: PageData = {
     projects,
     team,
     tiers,
+    site,
     fill: (s) => (s ?? "").replaceAll("{builds}", String(projects.length)).replaceAll("{team}", String(team.length)),
   };
 

@@ -20,6 +20,7 @@ import { VanHelp as VanHelp_d781bf9398cf998c23c4c6792adb929f } from '../../../co
 import { GalleryHelp as GalleryHelp_d781bf9398cf998c23c4c6792adb929f } from '../../../components/admin/Help'
 import { Icon as Icon_0a2e1b930498a0477bf175d2f033f688 } from '../../../components/admin/PapagoLogo'
 import { Logo as Logo_0a2e1b930498a0477bf175d2f033f688 } from '../../../components/admin/PapagoLogo'
+import { Dashboard as Dashboard_16b88e9b8c48e393fa86591406efd08f } from '../../../components/admin/Dashboard'
 import { NavLogo as NavLogo_0a2e1b930498a0477bf175d2f033f688 } from '../../../components/admin/PapagoLogo'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
@@ -48,6 +49,7 @@ export const importMap = {
   "/components/admin/Help#GalleryHelp": GalleryHelp_d781bf9398cf998c23c4c6792adb929f,
   "/components/admin/PapagoLogo#Icon": Icon_0a2e1b930498a0477bf175d2f033f688,
   "/components/admin/PapagoLogo#Logo": Logo_0a2e1b930498a0477bf175d2f033f688,
+  "/components/admin/Dashboard#Dashboard": Dashboard_16b88e9b8c48e393fa86591406efd08f,
   "/components/admin/PapagoLogo#NavLogo": NavLogo_0a2e1b930498a0477bf175d2f033f688,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e
