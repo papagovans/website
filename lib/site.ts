@@ -17,10 +17,11 @@ export const ADDRESS_LINE1 = "751 N Country Club Dr";
 export const ADDRESS_LINE2 = "Mesa, AZ 85201";
 export const MAP_URL =
   "https://maps.google.com/?q=751+N+Country+Club+Dr,+Mesa,+AZ+85201";
-/* Rachel's HubSpot scheduling page (Client Advisor). The first call is hers so
-   she qualifies every lead before the Director of Client Experience books them (sales
+/* Client Advisor round-robin scheduling page (Rachel + Lexys, 2026-12-08). Shows the
+   contact owner's calendar first. Was Rachel's own page. The first call is with a Client Advisor so
+   they qualify every lead before the Director of Client Experience books them (sales
    manager, 2026-10-29). Bookings land on the contact in HubSpot. */
-export const CALENDAR_URL = "https://meetings.hubspot.com/rachel-handzlik/click-here-to-access-my-calendar";
+export const CALENDAR_URL = "https://meetings.hubspot.com/rachel-handzlik-click-here-to-access-my-calendar/client-advisor";
 /* Every "talk to us" button lands here first: the All Purpose form asks where
    they are in their van journey. Buyers answer budget, pay and timeline and get
    CALENDAR_URL; researchers get answers instead (HubSpotForm.tsx, 2026-11-03). */
