@@ -20,7 +20,7 @@ export const MAP_URL =
 /* Rachel's HubSpot scheduling page (Client Advisor). The first call is hers so
    she qualifies every lead before the Director of Client Experience books them (sales
    manager, 2026-10-29). Bookings land on the contact in HubSpot. */
-export const CALENDAR_URL = "https://meetings.hubspot.com/rachel-handzlik";
+export const CALENDAR_URL = "https://meetings.hubspot.com/rachel-handzlik/click-here-to-access-my-calendar";
 /* Every "talk to us" button lands here first: the All Purpose form asks where
    they are in their van journey. Buyers answer budget, pay and timeline and get
    CALENDAR_URL; researchers get answers instead (HubSpotForm.tsx, 2026-11-03). */
