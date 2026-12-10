@@ -82,14 +82,14 @@ export function BedsForm() {
       <form className="wrap" onSubmit={submit}>
         <header className={s.head}>
           <p className={s.kicker}>Internal review · Not for public sharing</p>
-          <h1>Five beds. Your call.</h1>
+          <h1>Five beds. Five names.</h1>
           <p className={s.lede}>
-            These are the bed and dinette layouts we plan to offer. Each one has a name now, so we stop saying
-            &ldquo;the one with the table.&rdquo; Look at each, then tell us one of two things.
+            The designs are locked. What we need now is the marketing name for each one, the name customers will
+            see on the site and say on the phone. Look at each, then tell us one of two things.
           </p>
           <ol className={s.how}>
-            <li><strong>Approved as is.</strong> Tick the box if you would ship it exactly like this.</li>
-            <li><strong>Here are my ideas.</strong> Anything you would change: the name, the layout, a detail. Leave it blank if you have nothing.</li>
+            <li><strong>Approved as is.</strong> Tick the box if the name works for you.</li>
+            <li><strong>Here are my ideas.</strong> If it doesn&rsquo;t, give us a better name or tell us what&rsquo;s wrong with this one. Leave it blank if you have nothing.</li>
             <li><strong>Hit Send</strong> at the bottom once. It sends all five at the same time.</li>
           </ol>
           <label className={s.name}>
@@ -110,11 +110,11 @@ export function BedsForm() {
               <p>{l.body}</p>
               <label className={s.check}>
                 <input type="checkbox" checked={answers[i].approved} onChange={(e) => set(i, { approved: e.target.checked })} />
-                Approved as is
+                Name approved as is
               </label>
               <label className={s.ideas}>
-                Here are my ideas
-                <textarea rows={4} maxLength={5000} value={answers[i].ideas} onChange={(e) => set(i, { ideas: e.target.value })} placeholder="Name, layout, materials, anything." />
+                Here are my name ideas
+                <textarea rows={4} maxLength={5000} value={answers[i].ideas} onChange={(e) => set(i, { ideas: e.target.value })} placeholder="Your name idea, or why this one misses." />
               </label>
             </div>
           </section>
