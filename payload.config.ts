@@ -17,6 +17,7 @@ import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
 import { buildConfig } from "payload";
 import sharp from "sharp";
 
+import { BedReviews } from "./collections/BedReviews";
 import { Builds } from "./collections/Builds";
 import { editor } from "./collections/editor";
 import { Menus, SiteSettings } from "./collections/globals";
@@ -51,7 +52,7 @@ export default buildConfig({
       },
     },
   },
-  collections: [Pages, Posts, Builds, Team, Media, Users],
+  collections: [Pages, Posts, Builds, Team, Media, Users, BedReviews],
   globals: [SiteSettings, Menus],
   editor,
   db: postgresAdapter({
