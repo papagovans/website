@@ -39,3 +39,4 @@
 	.card { grid-template-columns: 1fr; gap: 20px; }
 	.card:nth-of-type(even) .shot { order: 0; }
 }
+.why { font-style: italic; color: var(--blue); margin-top: 4px; }

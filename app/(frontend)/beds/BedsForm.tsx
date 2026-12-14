@@ -2,39 +2,46 @@
 import { useState } from "react";
 import s from "./beds.module.css";
 
+/* Names from Jesse, 2026-12-11: mountains and trails, each tied to its
+   layout. The bed name is also the model name anywhere one is required. */
 const LAYOUTS = [
   {
-    name: "The Crosswind",
+    name: "The Pyrenees",
     was: "East-West",
     img: "/beds/layout-1.webp",
+    why: "The range that runs coast to coast, east to west.",
     line: "A fixed bed that sleeps across the van.",
     body: "The mattress runs side to side, and the window flares on both walls buy back the length a tall sleeper needs. That leaves the most floor in the rest of the van, with a full garage underneath.",
   },
   {
-    name: "The Long Haul",
+    name: "The Andes",
     was: "North-South",
     img: "/beds/layout-2.webp",
+    why: "The longest mountain range on earth, running north to south.",
     line: "A fixed bed that runs front to back.",
     body: "No flares needed, so you sleep the long way and climb out at the foot instead of over your partner. Three flip-up lids across the end open straight into the storage below.",
   },
   {
-    name: "The Campfire",
+    name: "The Basecamp",
     was: "Convertible dinette",
     img: "/beds/layout-3.webp",
+    why: "Where climbers gather to eat, hang out, and sleep.",
     line: "Face-to-face seats by day, a bed by night.",
     body: "Two full benches and a pedestal table seat four for dinner or a rainy work day. Drop the table, slide the cushions, and it becomes the bed. A pull-out tray sits under the bench.",
   },
   {
-    name: "The Bed & Breakfast",
+    name: "The Kaibab",
     was: "Fixed bed + dinette",
     img: "/beds/layout-4.webp",
-    line: "A bed that stays made, and a table for two.",
-    body: "The Crosswind bed paired with a compact two-seat dinette beside it. Nobody has to break down the bed to eat breakfast, and nobody has to clear the table to go to sleep.",
+    why: "The Grand Canyon trail that runs rim to rim.",
+    line: "A bed on one side, a table on the other.",
+    body: "The Pyrenees bed paired with a compact two-seat dinette beside it. Nobody has to break down the bed to eat breakfast, and nobody has to clear the table to go to sleep.",
   },
   {
-    name: "The Skylift",
+    name: "The Everest",
     was: "Lift bed",
     img: "/beds/layout-5.webp",
+    why: "The highest mountain in the world.",
     line: "The bed rides up to the ceiling.",
     body: "Raise the bed on its rails and a full dinette appears underneath. Lower it at night. One footprint does both jobs, which frees the rest of the van for everything else.",
   },
@@ -82,10 +89,11 @@ export function BedsForm() {
       <form className="wrap" onSubmit={submit}>
         <header className={s.head}>
           <p className={s.kicker}>Internal review · Not for public sharing</p>
-          <h1>Five beds. Five names.</h1>
+          <h1>Five beds. Five mountains.</h1>
           <p className={s.lede}>
-            The designs are locked. What we need now is the marketing name for each one, the name customers will
-            see on the site and say on the phone. Look at each, then tell us one of two things.
+            The designs are locked. These are Jesse&rsquo;s proposed names: mountains and trails, each one tied to how
+            the bed works. The bed name is the only name in the builder, and it doubles as the model name anywhere one
+            is required. Look at each, then tell us one of two things.
           </p>
           <ol className={s.how}>
             <li><strong>Approved as is.</strong> Tick the box if the name works for you.</li>
@@ -106,6 +114,7 @@ export function BedsForm() {
             <div className={s.copy}>
               <p className={s.num}>{String(i + 1).padStart(2, "0")} · formerly &ldquo;{l.was}&rdquo;</p>
               <h2>{l.name}</h2>
+              <p className={s.why}>Named for {l.why.charAt(0).toLowerCase() + l.why.slice(1)}</p>
               <p className={s.line}>{l.line}</p>
               <p>{l.body}</p>
               <label className={s.check}>
