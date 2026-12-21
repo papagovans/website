@@ -9,5 +9,10 @@ import { LIVE_HOSTS, SITE_URL } from "@/lib/site";
 export default async function robots(): Promise<MetadataRoute.Robots> {
   const host = (await headers()).get("host") ?? "";
   if (!LIVE_HOSTS.includes(host)) return { rules: { userAgent: "*", disallow: "/" } };
-  return { rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/api/"] }, sitemap: `${SITE_URL}/sitemap.xml` };
+  // Old WordPress addresses Google keeps rechecking: the firewall answers its
+  // admin and theme paths with 403, and /build/ held customers' saved test
+  // builds (404 on purpose). Blocking them stops the "new reason" emails.
+  // /wp-content/uploads/ stays open: next.config.ts still serves those images.
+  const oldWordPress = ["/wp-admin/", "/wp-includes/", "/wp-content/themes/", "/wp-content/plugins/", "/build/"];
+  return { rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/api/", ...oldWordPress] }, sitemap: `${SITE_URL}/sitemap.xml` };
 }
