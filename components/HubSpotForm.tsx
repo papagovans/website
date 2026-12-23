@@ -35,7 +35,7 @@ const isQualified = (v: Values) => {
 /* Owner 2026-12-03: "Do you want to be contacted by our Client Advisor?" is
    the filter, stored in van_journey_stage on the sales form and the quiz. The
    2024 quiz's version of it closed 3.7% of the Yes answers and 0.7% of the No.
-   Only a Yes is a QualifiedLead, and on the quiz only a Yes gets the calendar. A form that does not
+   Only a Yes is a QualifiedLead. A form that does not
    ask it yet counts as a Yes, so nothing changes until HubSpot adds it. */
 const wantsCall = (v: Values) => {
   const stage = answer(v, "van_journey_stage");
@@ -44,8 +44,8 @@ const wantsCall = (v: Values) => {
 
 /* Owner 2026-11-03: the sales forms open with "Where are you in your van
    journey?". Early, or ready but not driving within a year, is research.
-   Owner 2026-12-22: everyone who finishes the sales form gets the calendar;
-   research also gets the answers, under it. */
+   Owner 2026-12-23: everyone who finishes the sales form or the quiz gets
+   the calendar; research on the sales form also gets the answers, under it. */
 const isResearch = (v: Values) => {
   const stage = answer(v, "van_journey_stage");
   return !!stage && (stage === "early_questions" || !/^(Within 6 months|6 to 12 months)$/.test(answer(v, "build_timeline")));
@@ -97,13 +97,8 @@ export function HubSpotForm({ formId = SALES_FORM_ID, name = "contact_conversion
         trackLead(name, leadUser(v));
         if (formId !== SALES_FORM_ID && formId !== QUIZ_FORM_ID) return;
         if (isQualified(v) && wantsCall(v)) trackQualifiedLead(name);
-        if (formId === SALES_FORM_ID) {
-          if (isResearch(v)) setResearch(topicsOf(v));
-          return setDone(true);
-        }
+        if (formId === SALES_FORM_ID && isResearch(v)) setResearch(topicsOf(v));
         if (formId === QUIZ_FORM_ID && tiers.length) setMatch(matchTier(tiers, answer(v, "budget_including_the_van")));
-        /* "Not yet" on the quiz: their build match, no calendar. */
-        if (!wantsCall(v)) return;
         setDone(true);
       });
     };
