@@ -42,6 +42,15 @@ const wantsCall = (v: Values) => {
   return !stage || stage === "ready_to_talk";
 };
 
+/* Owner 2026-12-23: the calendar must not ask again for what the form just
+   took. HubSpot's booking page reads these three from its own address. */
+const bookingDetails = (v: Values) =>
+  [["firstName", "firstname"], ["lastName", "lastname"], ["email", "email"]]
+    .map(([param, prop]) => [param, answer(v, prop).trim()])
+    .filter(([, value]) => value)
+    .map(([param, value]) => `&${param}=${encodeURIComponent(value)}`)
+    .join("");
+
 /* Owner 2026-11-03: the sales forms open with "Where are you in your van
    journey?". Early, or ready but not driving within a year, is research.
    Owner 2026-12-23: everyone who finishes the sales form or the quiz gets
@@ -76,6 +85,7 @@ export const matchTier = (tiers: QuizTier[], budget: unknown) => tiers.filter((t
 /* card: "navy" for a form styled with white text, "light" for dark text, "none" to sit on the page as-is. */
 export function HubSpotForm({ formId = SALES_FORM_ID, name = "contact_conversion", card = "navy", tiers = [] }: { formId?: string; name?: string; card?: "navy" | "light" | "none"; tiers?: QuizTier[] }) {
   const [done, setDone] = useState(false);
+  const [details, setDetails] = useState("");
   const [match, setMatch] = useState<QuizTier>();
   const [research, setResearch] = useState<string[]>();
   useEffect(() => {
@@ -99,6 +109,7 @@ export function HubSpotForm({ formId = SALES_FORM_ID, name = "contact_conversion
         if (isQualified(v) && wantsCall(v)) trackQualifiedLead(name);
         if (formId === SALES_FORM_ID && isResearch(v)) setResearch(topicsOf(v));
         if (formId === QUIZ_FORM_ID && tiers.length) setMatch(matchTier(tiers, answer(v, "budget_including_the_van")));
+        setDetails(bookingDetails(v));
         setDone(true);
       });
     };
@@ -129,7 +140,7 @@ export function HubSpotForm({ formId = SALES_FORM_ID, name = "contact_conversion
         <div className="hs-form-frame" data-region="na1" data-form-id={formId} data-portal-id={PORTAL} />
       </div>
       {match && <QuizMatch t={match} />}
-      {done && <BookJeremy scroll={!match} />}
+      {done && <BookJeremy scroll={!match} details={details} />}
       {research && <Answers topics={research} />}
     </>
   );
@@ -163,9 +174,9 @@ function Answers({ topics }: { topics: string[] }) {
 }
 
 /* HubSpot's meetings embed. Its script scans for the container when it loads,
-   so it is added after the container renders. No contact details ride in the
-   URL; HubSpot recognises the visitor from its own cookie. */
-export function BookJeremy({ scroll = true }: { scroll?: boolean }) {
+   so it is added after the container renders. details is the
+   name and email from the form, on the iframe's address only, never the page's. */
+export function BookJeremy({ scroll = true, details = "" }: { scroll?: boolean; details?: string }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (scroll) box.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -177,7 +188,7 @@ export function BookJeremy({ scroll = true }: { scroll?: boolean }) {
   return (
     <div className="book-jeremy" ref={box}>
       <h3>Pick a time with our Client Advisor.</h3>
-      <div className="meetings-iframe-container" data-src={`${CALENDAR_URL}?embed=true`} />
+      <div className="meetings-iframe-container" data-src={`${CALENDAR_URL}?embed=true${details}`} />
       <p className="book-jeremy-note">If something comes up, you can reschedule from your confirmation email.</p>
     </div>
   );
