@@ -139,6 +139,74 @@ body:has(.hero-full) .site-header .main-nav .mega a:hover { color: var(--ink); }
 body:has(.hero-full) .site-header .header-social a { color: #fff; }
 body:has(.hero-full) .site-header .header-social a:hover { background: rgba(255, 255, 255, 0.16); }
 @media (max-width: 1179px) { .header-social { display: none; } }
+
+/* Site search (components/SiteSearch): the magnifier, on every page and at
+   every width, and the panel it opens. */
+.search-btn {
+	flex: 0 0 auto; width: 40px; height: 40px; padding: 0; display: grid; place-items: center;
+	border: 0; border-radius: 999px; background: none; color: var(--ink); cursor: pointer;
+	transition: background-color 0.15s ease;
+}
+.search-btn:hover, .search-btn:focus-visible { background: rgba(0, 0, 0, 0.07); }
+body:has(.hero-full) .site-header .search-btn { color: #fff; }
+body:has(.hero-full) .site-header .search-btn:hover { background: rgba(255, 255, 255, 0.16); }
+html:has(.search-dlg[open]) { overflow: hidden; }
+.search-dlg {
+	width: min(720px, 100% - 32px); max-width: none; max-height: none; margin: 72px auto auto;
+	padding: 0; border: 0; background: none; color: var(--ink);
+}
+.search-dlg::backdrop { background: rgba(31, 33, 36, 0.6); }
+.search-card {
+	display: flex; flex-direction: column; max-height: calc(100dvh - 104px); overflow: hidden;
+	background: #fff; border-radius: var(--r-lg);
+}
+.search-bar { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 20px; border-bottom: 1px solid var(--line); }
+.search-bar svg { flex: 0 0 auto; color: var(--muted); }
+/* The panel's own focus: the caret sits in the one field there is. */
+.search-bar input {
+	flex: 1; min-width: 0; height: 48px; padding: 0; border: 0; outline: 0; background: none;
+	font: inherit; font-size: 18px; color: var(--ink);
+}
+.search-bar:focus-within { border-bottom-color: var(--gold-deep); }
+.search-bar input::placeholder { color: var(--muted); opacity: 1; }
+.search-close {
+	flex: 0 0 auto; width: 44px; height: 44px; border: 0; border-radius: 999px; background: none;
+	font-size: 28px; line-height: 1; color: var(--ink); cursor: pointer;
+}
+.search-close:hover { background: var(--soft); }
+.search-status { padding: 12px 20px 0; font-size: 14px; color: var(--muted); }
+.search-status:empty { display: none; }
+.search-hits { overflow-y: auto; overscroll-behavior: contain; padding: 8px; }
+.search-hit { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-radius: var(--r-sm); }
+.search-hit:hover, .search-hit:focus-visible { background: var(--soft); }
+.search-hit img { flex: 0 0 auto; width: 96px; height: 64px; object-fit: cover; border-radius: 6px; background: var(--soft); }
+.search-hit-text { flex: 1; min-width: 0; display: grid; }
+.search-hit-title { font-weight: 600; color: var(--footer); }
+.search-hit-line { font-size: 14px; line-height: 1.45; color: var(--muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.search-hit-kind { flex: 0 0 auto; font-size: 13px; color: var(--muted); }
+.search-help { padding: 18px 20px 22px; font-size: 15px; overflow-y: auto; }
+.search-try { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 18px; }
+.search-try button { padding: 9px 16px; border: 1px solid var(--line); border-radius: 999px; background: none; font: inherit; font-size: 15px; color: var(--ink); cursor: pointer; }
+.search-try button:hover { background: var(--soft); }
+.search-more a { font-weight: 600; border-bottom: 2px solid var(--gold); }
+/* Logo, search, the expert button and the menu share one phone row. Measured:
+   without this the row ran 43px off the side of a 375px screen. Under 350px
+   the expert button gives way; it is also the first button in the menu. */
+@media (max-width: 480px) {
+	.site-header .header-inner { width: calc(100% - 32px); gap: 6px; }
+	.site-header .header-actions { gap: 6px; }
+	.site-header .logo img { width: 96px; }
+	.site-header .btn-expert { padding: 10px 11px; }
+	.site-header .btn-expert .arw { display: none; }
+}
+@media (max-width: 349px) { .site-header .btn-expert { display: none; } }
+@media (max-width: 560px) {
+	.search-dlg { width: calc(100% - 16px); margin-top: 8px; }
+	.search-card { max-height: calc(100dvh - 16px); }
+	.search-bar input { font-size: 16px; }
+	.search-hit img { width: 78px; height: 58px; }
+	.search-hit-kind { display: none; }
+}
 /* Hidden until the nav collapses, so the two never show at once. The width it
    appears at is the same 1000px the nav disappears at, below. */
 .hamburger { display: none; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; background: var(--paper); place-content: center; gap: 4px; cursor: pointer; }
@@ -1148,6 +1216,7 @@ body:has(#mobile-menu:not([hidden])) .site-header {
 }
 body:has(#mobile-menu:not([hidden])) .site-header .logo img { filter: none; }
 body:has(#mobile-menu:not([hidden])) .site-header .btn-outline { border-color: var(--gold); color: var(--ink); }
+body:has(#mobile-menu:not([hidden])) .site-header .search-btn { color: var(--ink); }
 body:has(#mobile-menu:not([hidden])) .hamburger { background: var(--paper); border-color: var(--line); }
 body:has(#mobile-menu:not([hidden])) .hamburger span { background: var(--ink); }
 .hamburger span { transition: transform 0.18s ease, opacity 0.18s ease; }

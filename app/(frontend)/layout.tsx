@@ -8,6 +8,7 @@ import { GtmBody, GtmHead, Tracking } from "@/components/Tracking";
 import { MobileMenu } from "@/components/MobileMenu";
 import { MainNav } from "@/components/MainNav";
 import { HeaderSocial } from "@/components/HeaderSocial";
+import { SiteSearch } from "@/components/SiteSearch";
 import { cachedSiteChrome, cachedTierLinks } from "@/lib/content";
 import type { Media } from "@/payload-types";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, seo } from "@/lib/seo";
@@ -106,6 +107,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </a>
             <MainNav tiers={tiers} items={menus.main} />
             <div className="header-actions">
+              <SiteSearch />
               <HeaderSocial socials={site.socials} />
               <a
                 href={CONTACT_FORM_URL}

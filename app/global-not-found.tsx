@@ -11,6 +11,7 @@ import "./(frontend)/globals.css";
 import { NotFoundBody } from "@/components/NotFoundBody";
 import { inter, prompt } from "@/lib/fonts";
 import { LoadedFlag } from "@/components/LoadedFlag";
+import { SiteSearch } from "@/components/SiteSearch";
 
 export const metadata: Metadata = { title: "Page Not Found | Papago Vans", robots: { index: false } };
 
@@ -25,6 +26,7 @@ export default function GlobalNotFound() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/home/Group-278.svg" alt="Papago Vans" width="174" height="27" />
             </a>
+            <SiteSearch />
           </div>
         </header>
         <NotFoundBody />

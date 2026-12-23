@@ -10,6 +10,7 @@ import { draftMode } from "next/headers";
 import { getPayload } from "payload";
 import config from "@payload-config";
 import type { Build, Media, Post, Team } from "@/payload-types";
+import { toWords, type SearchEntry } from "@/lib/search";
 import { MENU_DEFAULTS, SITE_DEFAULTS, type Menus, type SiteInfo } from "@/lib/site";
 
 export type { Build };
@@ -221,3 +222,53 @@ export const SITE_CHROME_TAG = "site-chrome";
 const siteChromeCache = unstable_cache(readSiteChrome, [SITE_CHROME_TAG], { tags: [SITE_CHROME_TAG] });
 let siteChromeRead: Promise<SiteChrome> | null = null;
 export const cachedSiteChrome = () => (siteChromeRead ??= siteChromeCache().finally(() => (siteChromeRead = null)));
+
+/* The words a visitor can read in a page's sections or an article: the values
+   of these fields only, so form ids, link targets and settings stay out. */
+const READABLE = new Set(["text", "heading", "title", "eyebrow", "intro", "introHeading", "subheading", "cardsHeading", "chassisLine", "kicker", "tagline", "name", "summary", "description", "question", "label", "value", "items", "caption"]);
+function readable(v: unknown, key = ""): string {
+  if (typeof v === "string") return READABLE.has(key) ? v : "";
+  if (Array.isArray(v)) return v.map((x) => readable(x, key)).join(" ");
+  if (v && typeof v === "object") return Object.entries(v).map(([k, x]) => readable(x, k)).join(" ");
+  return "";
+}
+
+/* Found by name only: legal text mentions "phone" and "warranty" too, and would
+   crowd out the page the visitor wants. */
+const LEGAL = new Set(["privacy-policy", "terms-conditions", "ccpa"]);
+/* Words visitors use that these pages show some other way (a phone link, a map). */
+const ALSO: Record<string, string> = {
+  "contact-us": "phone call text email address location directions map hours visit appointment",
+  "work-at-papago-vans": "jobs hiring employment",
+};
+
+/* Everything the header search can find: public pages (not those ticked "Hide
+   from Google"), builds with a photo, and guides. */
+export async function listSearchEntries(): Promise<SearchEntry[]> {
+  const payload = await cms();
+  const published = { _status: { equals: "published" as const } };
+  const [cards, builds, pages, posts] = await Promise.all([
+    listProjectCards(),
+    payload.find({ collection: "builds", where: published, pagination: false, depth: 0, select: { description: true } }),
+    payload.find({ collection: "pages", where: { ...published, hideFromSearch: { not_equals: true } }, pagination: false, depth: 0, select: { slug: true, title: true, heading: true, intro: true, sections: true, seoDescription: true } }),
+    payload.find({ collection: "posts", where: published, sort: "-publishedDate", pagination: false, depth: 0, select: { slug: true, title: true, summary: true, body: true } }),
+  ]);
+  const text = new Map(builds.docs.map((b) => [b.id, readable(b.description)]));
+  const entry = (e: Omit<SearchEntry, "words">, body: string): SearchEntry => {
+    const seen = new Set([...toWords(e.title), ...toWords(e.summary)]);
+    return { ...e, words: [...new Set(toWords(`${body} ${e.url}`))].filter((w) => !seen.has(w)).join(" ") };
+  };
+  return [
+    ...pages.docs.flatMap((p) =>
+      p.slug && p.slug !== "home"
+        ? [entry(
+            // Staff call the FAQ page "Questions"; visitors look for its heading.
+            { title: p.slug === "faq" && p.heading ? p.heading : p.title, url: `/${p.slug}/`, kind: "Page", summary: p.seoDescription ?? "" },
+            LEGAL.has(p.slug) ? "" : `${p.heading ?? ""} ${p.intro ?? ""} ${ALSO[p.slug] ?? ""} ${readable(p.sections)}`,
+          )]
+        : [],
+    ),
+    ...cards.map((c) => entry({ title: c.title, url: c.path, kind: "Van Build", summary: c.summary, photo: c.photo.sizes?.thumb?.url ?? undefined }, text.get(c.id) ?? "")),
+    ...posts.docs.flatMap((p) => (p.slug ? [entry({ title: p.title, url: `/blog/${p.slug}/`, kind: "Guide", summary: p.summary }, readable(p.body))] : [])),
+  ];
+}
