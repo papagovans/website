@@ -12,7 +12,7 @@
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
 import { leadUser, trackLead, trackQualifiedLead } from "./Tracking";
-import { ADVISOR_CALENDARS, CALENDAR_URL, QUIZ_FORM_ID, QUIZ_VANS } from "@/lib/site";
+import { ADVISOR_CALENDARS, CALENDAR_URL, QUIZ_FORM_ID, QUIZ_VANS, ROTATION } from "@/lib/site";
 export { QUIZ_FORM_ID };
 
 export const SALES_FORM_ID = "47d8947c-38d0-4d29-82a0-a37d2873d63f"; // 2026 New Contact Form - All Purpose
@@ -53,15 +53,20 @@ const bookingDetails = (v: Values) =>
 
 /* A coin flip, kept for the visit so a second form gets the same advisor. */
 const pickAdvisor = () => {
-  const names = Object.keys(ADVISOR_CALENDARS);
-  const flip = names[Math.floor(Math.random() * names.length)];
+  const flip = ROTATION[Math.floor(Math.random() * ROTATION.length)];
   try {
     const kept = sessionStorage.getItem("assigned_advisor");
-    if (kept && kept in ADVISOR_CALENDARS) return kept;
+    if (kept && ROTATION.includes(kept)) return kept;
     sessionStorage.setItem("assigned_advisor", flip);
   } catch { /* storage blocked: the flip still counts for this form */ }
   return flip;
 };
+
+/* Someone HubSpot already knows sees their own advisor, or Jeremy with an open
+   deal (app/(frontend)/api/advisor). No answer in 3 seconds keeps the pick. */
+const findAdvisor = (email: string, pick: string): Promise<string> =>
+  fetch("/api/advisor", { method: "POST", body: JSON.stringify({ email, pick }), signal: AbortSignal.timeout(3000) })
+    .then((r) => r.json()).then((r) => String(r.advisor ?? pick)).catch(() => pick);
 
 /* Owner 2026-11-03: the sales forms open with "Where are you in your van
    journey?". Early, or ready but not driving within a year, is research.
@@ -125,8 +130,10 @@ export function HubSpotForm({ formId = SALES_FORM_ID, name = "contact_conversion
         setDetails(bookingDetails(v));
         /* Read back from what was submitted, not from the pick: if HubSpot did
            not get it, the shared calendar shows and its workflow rotates. */
-        setAdvisor(answer(v, "assigned_advisor"));
-        setDone(true);
+        findAdvisor(answer(v, "email"), answer(v, "assigned_advisor")).then((a) => {
+          setAdvisor(a);
+          setDone(true);
+        });
       });
     };
     /* An answer picked on the home page arrives as ?van=; tick it once the form is up. */
@@ -205,9 +212,9 @@ export function BookJeremy({ scroll = true, details = "", advisor = "" }: { scro
   }, [scroll]);
   return (
     <div className="book-jeremy" ref={box}>
-      <h3>Pick a time with our Client Advisor.</h3>
+      <h3>{advisor === "jeremy" ? "Pick a time with Jeremy, our Director of Client Experience." : "Pick a time with our Client Advisor."}</h3>
       <div className="meetings-iframe-container" data-src={`${own ?? CALENDAR_URL}?embed=true${details}`} />
-      {own && <p className="book-jeremy-note">Nothing that works? <a href={CALENDAR_URL} target="_blank" rel="noopener">See more times</a></p>}
+      {own && advisor !== "jeremy" && <p className="book-jeremy-note">Nothing that works? <a href={CALENDAR_URL} target="_blank" rel="noopener">See more times</a></p>}
       <p className="book-jeremy-note">If something comes up, you can reschedule from your confirmation email.</p>
     </div>
   );

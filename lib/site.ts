@@ -25,11 +25,13 @@ export const CALENDAR_URL = "https://meetings.hubspot.com/rachel-handzlik-click-
 /* Owner 2026-12-28: one pick decides both the calendar and the lead's owner.
    Keys are the values of HubSpot's hidden "assigned_advisor" field, which the
    workflow "LP Form - SDR Round Robin" reads. Landing pages carry a copy
-   (papagovans-web AdLanding.astro): change both. */
+   (papagovans-web thank-you.astro): change both. */
 export const ADVISOR_CALENDARS: Record<string, string> = {
   rachel: "https://meetings.hubspot.com/rachel-handzlik/click-here-to-access-my-calendar",
   lexys: "https://meetings.hubspot.com/lexys/scheduling-page",
+  jeremy: "https://meetings.hubspot.com/jeremy-piccirillo", // open deals only, never in the rotation
 };
+export const ROTATION = ["rachel", "lexys"];
 /* Every "talk to us" button lands here first: the All Purpose form asks where
    they are in their van journey. Everyone who finishes gets CALENDAR_URL;
    researchers get answers under it (HubSpotForm.tsx, 2026-12-23). */
