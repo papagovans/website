@@ -65,7 +65,7 @@ const pickAdvisor = () => {
 /* Someone HubSpot already knows sees their own advisor, or Jeremy with an open
    deal (app/(frontend)/api/advisor). No answer in 3 seconds keeps the pick. */
 const findAdvisor = (email: string, pick: string): Promise<string> =>
-  fetch("/api/advisor", { method: "POST", body: JSON.stringify({ email, pick }), signal: AbortSignal.timeout(3000) })
+  fetch("/api/advisor/", { method: "POST", body: JSON.stringify({ email, pick }), signal: AbortSignal.timeout(3000) })
     .then((r) => r.json()).then((r) => String(r.advisor ?? pick)).catch(() => pick);
 
 /* Owner 2026-11-03: the sales forms open with "Where are you in your van
