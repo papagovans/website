@@ -12,7 +12,7 @@
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
 import { leadUser, trackLead, trackQualifiedLead } from "./Tracking";
-import { CALENDAR_URL, QUIZ_FORM_ID, QUIZ_VANS } from "@/lib/site";
+import { ADVISOR_CALENDARS, CALENDAR_URL, QUIZ_FORM_ID, QUIZ_VANS } from "@/lib/site";
 export { QUIZ_FORM_ID };
 
 export const SALES_FORM_ID = "47d8947c-38d0-4d29-82a0-a37d2873d63f"; // 2026 New Contact Form - All Purpose
@@ -51,6 +51,18 @@ const bookingDetails = (v: Values) =>
     .map(([param, value]) => `&${param}=${encodeURIComponent(value)}`)
     .join("");
 
+/* A coin flip, kept for the visit so a second form gets the same advisor. */
+const pickAdvisor = () => {
+  const names = Object.keys(ADVISOR_CALENDARS);
+  const flip = names[Math.floor(Math.random() * names.length)];
+  try {
+    const kept = sessionStorage.getItem("assigned_advisor");
+    if (kept && kept in ADVISOR_CALENDARS) return kept;
+    sessionStorage.setItem("assigned_advisor", flip);
+  } catch { /* storage blocked: the flip still counts for this form */ }
+  return flip;
+};
+
 /* Owner 2026-11-03: the sales forms open with "Where are you in your van
    journey?". Early, or ready but not driving within a year, is research.
    Owner 2026-12-23: everyone who finishes the sales form or the quiz gets
@@ -86,6 +98,7 @@ export const matchTier = (tiers: QuizTier[], budget: unknown) => tiers.filter((t
 export function HubSpotForm({ formId = SALES_FORM_ID, name = "contact_conversion", card = "navy", tiers = [] }: { formId?: string; name?: string; card?: "navy" | "light" | "none"; tiers?: QuizTier[] }) {
   const [done, setDone] = useState(false);
   const [details, setDetails] = useState("");
+  const [advisor, setAdvisor] = useState("");
   const [match, setMatch] = useState<QuizTier>();
   const [research, setResearch] = useState<string[]>();
   useEffect(() => {
@@ -110,6 +123,9 @@ export function HubSpotForm({ formId = SALES_FORM_ID, name = "contact_conversion
         if (formId === SALES_FORM_ID && isResearch(v)) setResearch(topicsOf(v));
         if (formId === QUIZ_FORM_ID && tiers.length) setMatch(matchTier(tiers, answer(v, "budget_including_the_van")));
         setDetails(bookingDetails(v));
+        /* Read back from what was submitted, not from the pick: if HubSpot did
+           not get it, the shared calendar shows and its workflow rotates. */
+        setAdvisor(answer(v, "assigned_advisor"));
         setDone(true);
       });
     };
@@ -117,6 +133,7 @@ export function HubSpotForm({ formId = SALES_FORM_ID, name = "contact_conversion
     const ready = (e: Event) => {
       const form = (window as unknown as { HubSpotFormsV4?: { getFormFromEvent?: (e: Event) => HsForm & { setFieldValue?: (name: string, value: string) => void } } }).HubSpotFormsV4?.getFormFromEvent?.(e);
       const van = QUIZ_VANS.find(([key]) => key === new URLSearchParams(location.search).get("van"));
+      if ((formId === SALES_FORM_ID || formId === QUIZ_FORM_ID) && form?.getFormId?.() === formId) form.setFieldValue?.("0-1/assigned_advisor", pickAdvisor());
       if (formId === QUIZ_FORM_ID && form?.getFormId?.() === QUIZ_FORM_ID && van) form.setFieldValue?.("0-1/van_options", van[2]);
     };
     window.addEventListener("hs-form-event:on-ready", ready);
@@ -140,7 +157,7 @@ export function HubSpotForm({ formId = SALES_FORM_ID, name = "contact_conversion
         <div className="hs-form-frame" data-region="na1" data-form-id={formId} data-portal-id={PORTAL} />
       </div>
       {match && <QuizMatch t={match} />}
-      {done && <BookJeremy scroll={!match} details={details} />}
+      {done && <BookJeremy scroll={!match} details={details} advisor={advisor} />}
       {research && <Answers topics={research} />}
     </>
   );
@@ -176,7 +193,8 @@ function Answers({ topics }: { topics: string[] }) {
 /* HubSpot's meetings embed. Its script scans for the container when it loads,
    so it is added after the container renders. details is the
    name and email from the form, on the iframe's address only, never the page's. */
-export function BookJeremy({ scroll = true, details = "" }: { scroll?: boolean; details?: string }) {
+export function BookJeremy({ scroll = true, details = "", advisor = "" }: { scroll?: boolean; details?: string; advisor?: string }) {
+  const own = ADVISOR_CALENDARS[advisor];
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (scroll) box.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -188,7 +206,8 @@ export function BookJeremy({ scroll = true, details = "" }: { scroll?: boolean; 
   return (
     <div className="book-jeremy" ref={box}>
       <h3>Pick a time with our Client Advisor.</h3>
-      <div className="meetings-iframe-container" data-src={`${CALENDAR_URL}?embed=true${details}`} />
+      <div className="meetings-iframe-container" data-src={`${own ?? CALENDAR_URL}?embed=true${details}`} />
+      {own && <p className="book-jeremy-note">Nothing that works? <a href={CALENDAR_URL} target="_blank" rel="noopener">See more times</a></p>}
       <p className="book-jeremy-note">If something comes up, you can reschedule from your confirmation email.</p>
     </div>
   );
