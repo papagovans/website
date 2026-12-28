@@ -1540,6 +1540,7 @@ video.hero-file { top: 0; left: 0; width: 100%; height: 100%; transform: none; o
 .book-jeremy p { margin: 0 0 12px; color: var(--muted); }
 .book-jeremy .meetings-iframe-container { min-height: 640px; }
 .book-jeremy .book-jeremy-note { margin: 8px 0 16px; font-size: 14px; }
+.book-jeremy-note a { color: var(--navy, #1d2a44); font-weight: 700; text-decoration: underline; }
 /* The research ending (HubSpotForm.tsx Answers), owner 2026-11-03: answers instead of the calendar. */
 .answers ul { list-style: none; margin: 4px 0 16px; padding: 0; }
 .answers li a { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--ink); font-weight: 600; text-decoration: none; }
